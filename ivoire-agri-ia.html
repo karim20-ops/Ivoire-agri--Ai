@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IVOIRE AGRI IA — Plateforme Nationale Agricole</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Sora:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C8A85A;
+    --gold-light: #E8C97A;
+    --green-deep: #0A2E1A;
+    --green-mid: #14532D;
+    --green-bright: #16A34A;
+    --green-neon: #4ADE80;
+    --cacao: #6B3A2A;
+    --cafe: #7C4A2C;
+    --hevea: #2D6A4F;
+    --white: #F5F0E8;
+    --gray-soft: #D4CFC4;
+    --dark: #050F08;
+    --surface: rgba(20, 83, 45, 0.15);
+    --glass: rgba(200, 168, 90, 0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Sora', sans-serif;
+    background: var(--dark);
+    color: var(--white);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* ───────────── ANIMATED BACKGROUND ───────────── */
+  .bg-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(22, 163, 74, 0.12) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(200, 168, 90, 0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 100% 100% at 50% 50%, #050F08 0%, #020807 100%);
+    animation: bgPulse 8s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse {
+    0%   { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(15deg); }
+  }
+
+  .grain {
+    position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* ───────────── NAV ───────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 2.5rem;
+    height: 72px;
+    background: rgba(5, 15, 8, 0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(200, 168, 90, 0.2);
+  }
+
+  .nav-brand {
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .nav-logo {
+    width: 42px; height: 42px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--green-bright) 100%);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+    box-shadow: 0 0 20px rgba(200,168,90,0.4);
+    animation: logoPulse 3s ease-in-out infinite;
+  }
+  @keyframes logoPulse {
+    0%,100% { box-shadow: 0 0 20px rgba(200,168,90,0.4); }
+    50%      { box-shadow: 0 0 35px rgba(200,168,90,0.7); }
+  }
+  .nav-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; color: var(--gold); font-weight: 700; letter-spacing: 0.02em; }
+  .nav-sub { font-size: 0.65rem; color: var(--gray-soft); letter-spacing: 0.15em; text-transform: uppercase; }
+
+  .nav-links { display: flex; gap: 0.25rem; }
+  .nav-links a {
+    padding: 0.4rem 0.9rem; border-radius: 6px;
+    color: var(--gray-soft); font-size: 0.82rem; font-weight: 500;
+    text-decoration: none; transition: all 0.2s; cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold); background: rgba(200,168,90,0.1); }
+
+  .nav-right { display: flex; align-items: center; gap: 1rem; }
+  .live-badge {
+    display: flex; align-items: center; gap: 0.4rem;
+    background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.3);
+    border-radius: 20px; padding: 0.3rem 0.75rem; font-size: 0.72rem; color: var(--green-neon); font-weight: 600;
+  }
+  .live-dot {
+    width: 7px; height: 7px; background: var(--green-neon); border-radius: 50%;
+    animation: blink 1.2s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), #A87A30);
+    color: var(--dark); font-weight: 700; font-size: 0.82rem;
+    padding: 0.5rem 1.2rem; border-radius: 8px; border: none;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 0.03em;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(200,168,90,0.4); }
+
+  /* ───────────── SECTIONS ───────────── */
+  section { position: relative; z-index: 2; }
+
+  /* ───────────── HERO ───────────── */
+  #hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 100px 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+
+  .hero-flag {
+    display: flex; gap: 4px; margin-bottom: 2rem;
+    border-radius: 4px; overflow: hidden; box-shadow: 0 0 30px rgba(0,0,0,0.5);
+  }
+  .flag-band { width: 22px; height: 14px; }
+  .flag-orange { background: #F77F00; }
+  .flag-white  { background: #ffffff; }
+  .flag-green  { background: #009A44; }
+
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    background: rgba(200,168,90,0.12); border: 1px solid rgba(200,168,90,0.35);
+    border-radius: 30px; padding: 0.35rem 1rem; font-size: 0.75rem;
+    color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.8rem, 7vw, 6rem);
+    font-weight: 900; line-height: 1.05;
+    background: linear-gradient(135deg, var(--white) 0%, var(--gold) 50%, var(--green-neon) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 1.2rem;
+  }
+
+  .hero-sub {
+    font-size: clamp(1rem, 2vw, 1.25rem);
+    color: var(--gray-soft); max-width: 620px; line-height: 1.7;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-cta { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; margin-bottom: 4rem; }
+  .btn-hero {
+    padding: 0.9rem 2.2rem; border-radius: 10px; font-weight: 700; font-size: 0.95rem;
+    cursor: pointer; transition: all 0.25s; border: none;
+  }
+  .btn-hero-gold {
+    background: linear-gradient(135deg, var(--gold), #A87A30);
+    color: var(--dark);
+    box-shadow: 0 4px 24px rgba(200,168,90,0.35);
+  }
+  .btn-hero-gold:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(200,168,90,0.5); }
+  .btn-hero-outline {
+    background: transparent; color: var(--white);
+    border: 1.5px solid rgba(255,255,255,0.3);
+  }
+  .btn-hero-outline:hover { border-color: var(--gold); color: var(--gold); background: rgba(200,168,90,0.07); }
+
+  /* Floating commodities */
+  .hero-commodities {
+    display: flex; gap: 1.5rem; justify-content: center; flex-wrap: wrap;
+    margin-bottom: 3rem;
+  }
+  .commodity-pill {
+    display: flex; align-items: center; gap: 0.6rem;
+    background: rgba(20,83,45,0.3); border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 12px; padding: 0.75rem 1.25rem;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s;
+  }
+  .commodity-pill:hover { transform: translateY(-4px); border-color: var(--gold); }
+  .commodity-icon { font-size: 1.4rem; }
+  .commodity-info { text-align: left; }
+  .commodity-name { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray-soft); }
+  .commodity-price { font-family: 'Space Mono', monospace; font-size: 1rem; color: var(--gold); font-weight: 700; }
+  .commodity-change { font-size: 0.72rem; font-weight: 600; }
+  .pos { color: var(--green-neon); }
+  .neg { color: #F87171; }
+
+  /* ───────────── STATS BAND ───────────── */
+  .stats-band {
+    background: linear-gradient(135deg, rgba(200,168,90,0.08) 0%, rgba(22,163,74,0.08) 100%);
+    border-top: 1px solid rgba(200,168,90,0.15);
+    border-bottom: 1px solid rgba(200,168,90,0.15);
+    padding: 2.5rem 2rem;
+  }
+  .stats-grid {
+    max-width: 1100px; margin: 0 auto;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 2rem;
+    text-align: center;
+  }
+  .stat-item { }
+  .stat-value {
+    font-family: 'Space Mono', monospace; font-size: 2.2rem; font-weight: 700;
+    color: var(--gold); line-height: 1;
+    animation: countUp 2s ease-out forwards;
+  }
+  .stat-label { font-size: 0.78rem; color: var(--gray-soft); margin-top: 0.4rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ───────────── DASHBOARD ───────────── */
+  #dashboard {
+    max-width: 1300px; margin: 0 auto;
+    padding: 5rem 2rem;
+  }
+  .section-header { text-align: center; margin-bottom: 3rem; }
+  .section-eyebrow {
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.18em;
+    color: var(--gold); margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+  }
+  .section-eyebrow::before, .section-eyebrow::after {
+    content: ''; flex: 1; max-width: 60px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold));
+  }
+  .section-eyebrow::after { background: linear-gradient(90deg, var(--gold), transparent); }
+  .section-title {
+    font-family: 'Playfair Display', serif; font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700; color: var(--white); margin-bottom: 0.75rem;
+  }
+  .section-desc { color: var(--gray-soft); max-width: 560px; margin: 0 auto; line-height: 1.7; font-size: 0.92rem; }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1.25rem;
+  }
+
+  .card {
+    background: rgba(20,83,45,0.12);
+    border: 1px solid rgba(200,168,90,0.15);
+    border-radius: 16px; padding: 1.5rem;
+    backdrop-filter: blur(12px);
+    transition: all 0.3s; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .card:hover { border-color: rgba(200,168,90,0.4); transform: translateY(-2px); }
+  .card:hover::before { opacity: 1; }
+
+  .card-wide { grid-column: span 2; }
+  .card-tall { grid-row: span 2; }
+
+  .card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1.25rem; }
+  .card-title { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gray-soft); }
+  .card-badge {
+    font-size: 0.65rem; font-weight: 600; padding: 0.2rem 0.5rem; border-radius: 4px;
+    background: rgba(74,222,128,0.15); color: var(--green-neon); border: 1px solid rgba(74,222,128,0.3);
+  }
+  .card-badge.warn { background: rgba(251,191,36,0.15); color: #FCD34D; border-color: rgba(251,191,36,0.3); }
+
+  /* Chart mini */
+  .mini-chart { width: 100%; height: 80px; display: flex; align-items: flex-end; gap: 3px; padding-top: 0.5rem; }
+  .bar {
+    flex: 1; border-radius: 3px 3px 0 0; min-height: 8px;
+    transition: all 0.3s; cursor: pointer; position: relative;
+  }
+  .bar:hover { filter: brightness(1.3); }
+  .bar.cacao { background: linear-gradient(180deg, #C8A85A, #6B3A2A); }
+  .bar.cafe  { background: linear-gradient(180deg, #A0785A, #4A2C1A); }
+  .bar.hevea { background: linear-gradient(180deg, #4ADE80, #14532D); }
+
+  /* Sparkline SVG */
+  .sparkline-container { width: 100%; overflow: hidden; }
+  .sparkline-svg { width: 100%; height: 60px; }
+
+  /* Price ticker */
+  .price-ticker { display: flex; flex-direction: column; gap: 0.75rem; }
+  .ticker-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.7rem 0.9rem; border-radius: 10px;
+    background: rgba(5,15,8,0.5); border: 1px solid rgba(200,168,90,0.1);
+    transition: all 0.2s;
+  }
+  .ticker-row:hover { border-color: var(--gold); }
+  .ticker-left { display: flex; align-items: center; gap: 0.7rem; }
+  .ticker-icon { font-size: 1.3rem; }
+  .ticker-name { font-weight: 600; font-size: 0.88rem; }
+  .ticker-market { font-size: 0.68rem; color: var(--gray-soft); }
+  .ticker-right { text-align: right; }
+  .ticker-price { font-family: 'Space Mono', monospace; font-size: 1rem; color: var(--gold); }
+  .ticker-pct { font-size: 0.72rem; font-weight: 600; }
+
+  /* IA Module */
+  .ia-panel {
+    background: linear-gradient(135deg, rgba(10,46,26,0.8), rgba(5,15,8,0.9));
+    border: 1px solid rgba(74,222,128,0.2);
+    border-radius: 16px; padding: 1.5rem;
+    position: relative; overflow: hidden;
+  }
+  .ia-panel::after {
+    content: ''; position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: radial-gradient(circle, rgba(74,222,128,0.15), transparent 70%);
+    border-radius: 50%;
+  }
+  .ia-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem; }
+  .ia-avatar {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, var(--green-neon), var(--green-bright));
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+    box-shadow: 0 0 15px rgba(74,222,128,0.4);
+  }
+  .ia-name { font-weight: 600; font-size: 0.9rem; }
+  .ia-status { font-size: 0.68rem; color: var(--green-neon); }
+
+  .ia-messages { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 1rem; max-height: 160px; overflow-y: auto; }
+  .ia-msg {
+    padding: 0.6rem 0.9rem; border-radius: 8px; font-size: 0.82rem; line-height: 1.5;
+    animation: fadeInUp 0.4s ease-out;
+  }
+  @keyframes fadeInUp { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .ia-msg.bot { background: rgba(20,83,45,0.4); border-left: 3px solid var(--green-bright); color: var(--white); }
+  .ia-msg.user-msg { background: rgba(200,168,90,0.12); border-right: 3px solid var(--gold); color: var(--gray-soft); text-align: right; }
+
+  .ia-input-row { display: flex; gap: 0.5rem; }
+  .ia-input {
+    flex: 1; background: rgba(5,15,8,0.7); border: 1px solid rgba(74,222,128,0.25);
+    border-radius: 8px; padding: 0.55rem 0.9rem; color: var(--white); font-size: 0.82rem;
+    font-family: 'Sora', sans-serif; outline: none; transition: all 0.2s;
+  }
+  .ia-input:focus { border-color: var(--green-bright); box-shadow: 0 0 10px rgba(74,222,128,0.15); }
+  .ia-input::placeholder { color: rgba(212,207,196,0.4); }
+  .ia-send {
+    background: linear-gradient(135deg, var(--green-neon), var(--green-bright));
+    border: none; border-radius: 8px; padding: 0.55rem 0.9rem;
+    color: var(--dark); font-weight: 700; cursor: pointer; font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .ia-send:hover { transform: scale(1.05); box-shadow: 0 4px 15px rgba(74,222,128,0.4); }
+  .ia-send:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Map module */
+  .map-module {
+    background: rgba(5,15,8,0.7); border-radius: 12px; overflow: hidden;
+    aspect-ratio: 16/7; position: relative; margin-top: 0.75rem;
+  }
+  .map-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(10,46,26,0.7), rgba(107,58,42,0.3), rgba(45,106,79,0.5));
+  }
+  .map-label {
+    position: absolute; bottom: 1rem; left: 1rem;
+    font-size: 0.72rem; color: var(--gold); letter-spacing: 0.1em; text-transform: uppercase;
+  }
+  /* Animated map dots */
+  .map-dot {
+    position: absolute; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--green-neon); box-shadow: 0 0 12px var(--green-neon);
+    animation: mapPulse 2s ease-in-out infinite;
+  }
+  .map-dot::after {
+    content: ''; position: absolute; inset: -4px; border-radius: 50%;
+    border: 2px solid var(--green-neon); animation: mapRipple 2s ease-out infinite;
+  }
+  @keyframes mapPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.3)} }
+  @keyframes mapRipple { 0%{transform:scale(1);opacity:1} 100%{transform:scale(2.5);opacity:0} }
+  .map-dot.gold { background: var(--gold); box-shadow: 0 0 12px var(--gold); }
+  .map-dot.gold::after { border-color: var(--gold); }
+
+  /* Production bars */
+  .prod-bar-row { display: flex; flex-direction: column; gap: 1rem; }
+  .prod-item { }
+  .prod-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+  .prod-name { font-size: 0.82rem; font-weight: 500; }
+  .prod-val { font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--gold); }
+  .prod-track { height: 8px; background: rgba(255,255,255,0.06); border-radius: 4px; overflow: hidden; }
+  .prod-fill {
+    height: 100%; border-radius: 4px;
+    animation: fillIn 1.5s ease-out forwards;
+    transform-origin: left;
+  }
+  @keyframes fillIn { from{width:0} }
+  .prod-fill.cacao { background: linear-gradient(90deg, #6B3A2A, #C8A85A); width: 87%; }
+  .prod-fill.cafe  { background: linear-gradient(90deg, #4A2C1A, #A0785A); width: 62%; }
+  .prod-fill.hevea { background: linear-gradient(90deg, #14532D, #4ADE80); width: 74%; }
+
+  /* ───────────── IA ANALYSIS SECTION ───────────── */
+  #analyse {
+    max-width: 1300px; margin: 0 auto; padding: 5rem 2rem;
+  }
+  .analysis-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  .analysis-card {
+    background: rgba(20,83,45,0.1); border: 1px solid rgba(200,168,90,0.15);
+    border-radius: 16px; padding: 2rem; transition: all 0.3s;
+  }
+  .analysis-card:hover { border-color: rgba(200,168,90,0.35); transform: translateY(-3px); }
+  .analysis-icon { font-size: 2rem; margin-bottom: 1rem; }
+  .analysis-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; margin-bottom: 0.5rem; color: var(--gold); }
+  .analysis-text { font-size: 0.88rem; color: var(--gray-soft); line-height: 1.7; }
+  .analysis-metric {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    background: rgba(74,222,128,0.1); border: 1px solid rgba(74,222,128,0.25);
+    border-radius: 6px; padding: 0.25rem 0.6rem; font-size: 0.75rem;
+    color: var(--green-neon); font-weight: 600; margin-top: 0.75rem;
+  }
+
+  /* ───────────── MARCHÉ / BOURSE ───────────── */
+  #marche { max-width: 1300px; margin: 0 auto; padding: 5rem 2rem; }
+  .market-table {
+    width: 100%; border-collapse: collapse;
+    background: rgba(20,83,45,0.08); border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(200,168,90,0.15);
+  }
+  .market-table thead tr {
+    background: rgba(200,168,90,0.1);
+    border-bottom: 1px solid rgba(200,168,90,0.2);
+  }
+  .market-table th {
+    padding: 1rem 1.25rem; text-align: left;
+    font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--gold);
+  }
+  .market-table tbody tr {
+    border-bottom: 1px solid rgba(200,168,90,0.06);
+    transition: all 0.2s;
+  }
+  .market-table tbody tr:hover { background: rgba(200,168,90,0.06); }
+  .market-table td { padding: 1rem 1.25rem; font-size: 0.88rem; }
+  .td-price { font-family: 'Space Mono', monospace; color: var(--gold); font-weight: 700; }
+  .td-pos { color: var(--green-neon); font-weight: 600; font-size: 0.82rem; }
+  .td-neg { color: #F87171; font-weight: 600; font-size: 0.82rem; }
+
+  /* ───────────── ACTUALITÉS ───────────── */
+  #actualites { max-width: 1300px; margin: 0 auto; padding: 5rem 2rem; }
+  .news-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .news-card {
+    background: rgba(20,83,45,0.1); border: 1px solid rgba(200,168,90,0.12);
+    border-radius: 14px; padding: 1.5rem; transition: all 0.3s; cursor: pointer;
+  }
+  .news-card:hover { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(200,168,90,0.15); }
+  .news-date { font-size: 0.68rem; color: var(--green-neon); letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5rem; }
+  .news-title { font-family: 'Playfair Display', serif; font-size: 1rem; color: var(--white); margin-bottom: 0.5rem; line-height: 1.4; }
+  .news-excerpt { font-size: 0.8rem; color: var(--gray-soft); line-height: 1.6; }
+  .news-tag {
+    display: inline-block; margin-top: 0.75rem; padding: 0.2rem 0.6rem;
+    border-radius: 4px; font-size: 0.65rem; font-weight: 600;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .tag-cacao { background: rgba(107,58,42,0.4); color: #C8A85A; }
+  .tag-cafe  { background: rgba(124,74,44,0.4); color: #D4956A; }
+  .tag-hevea { background: rgba(45,106,79,0.4); color: var(--green-neon); }
+  .tag-ia    { background: rgba(74,222,128,0.15); color: var(--green-neon); }
+
+  /* ───────────── MINISTERE SECTION ───────────── */
+  #ministere {
+    padding: 5rem 2rem;
+    background: linear-gradient(135deg, rgba(200,168,90,0.06) 0%, rgba(22,163,74,0.06) 100%);
+    border-top: 1px solid rgba(200,168,90,0.15);
+    border-bottom: 1px solid rgba(200,168,90,0.15);
+    text-align: center;
+  }
+  .ministere-inner { max-width: 800px; margin: 0 auto; }
+  .ministere-icon { font-size: 3rem; margin-bottom: 1.5rem; }
+  .ministere-title { font-family: 'Playfair Display', serif; font-size: 2rem; color: var(--gold); margin-bottom: 1rem; }
+  .ministere-text { font-size: 0.95rem; color: var(--gray-soft); line-height: 1.8; margin-bottom: 2rem; }
+  .ministere-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem; }
+  .min-stat {
+    background: rgba(20,83,45,0.2); border: 1px solid rgba(200,168,90,0.2);
+    border-radius: 12px; padding: 1.5rem;
+  }
+  .min-stat-val { font-family: 'Space Mono', monospace; font-size: 1.8rem; color: var(--gold); font-weight: 700; }
+  .min-stat-lbl { font-size: 0.78rem; color: var(--gray-soft); margin-top: 0.3rem; }
+
+  /* ───────────── FOOTER ───────────── */
+  footer {
+    background: rgba(5,15,8,0.95); border-top: 1px solid rgba(200,168,90,0.15);
+    padding: 3rem 2rem;
+  }
+  .footer-inner {
+    max-width: 1300px; margin: 0 auto;
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 2rem;
+    margin-bottom: 2rem;
+  }
+  .footer-brand { }
+  .footer-brand .nav-title { font-size: 1.1rem; margin-bottom: 0.5rem; }
+  .footer-desc { font-size: 0.8rem; color: var(--gray-soft); line-height: 1.6; margin-top: 0.5rem; }
+  .footer-section h4 { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 1rem; }
+  .footer-section a { display: block; font-size: 0.82rem; color: var(--gray-soft); text-decoration: none; margin-bottom: 0.5rem; transition: color 0.2s; }
+  .footer-section a:hover { color: var(--gold); }
+  .footer-bottom {
+    max-width: 1300px; margin: 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 1.5rem; border-top: 1px solid rgba(200,168,90,0.1);
+    font-size: 0.75rem; color: rgba(212,207,196,0.5);
+  }
+  .footer-flag { display: flex; gap: 3px; align-items: center; }
+
+  /* ───────────── SCROLLTICKER ───────────── */
+  .scroll-ticker {
+    background: rgba(200,168,90,0.08); border-top: 1px solid rgba(200,168,90,0.12);
+    border-bottom: 1px solid rgba(200,168,90,0.12);
+    overflow: hidden; padding: 0.5rem 0; white-space: nowrap;
+  }
+  .scroll-ticker-inner {
+    display: inline-flex; gap: 3rem;
+    animation: scrollTicker 30s linear infinite;
+  }
+  @keyframes scrollTicker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+  .ticker-item {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'Space Mono', monospace; font-size: 0.78rem;
+  }
+  .ticker-item span { color: var(--gold); }
+  .ticker-sep { color: rgba(200,168,90,0.3); }
+
+  /* ───────────── MODAL ───────────── */
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(5,15,8,0.92); backdrop-filter: blur(10px);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: linear-gradient(135deg, rgba(10,46,26,0.95), rgba(5,15,8,0.98));
+    border: 1px solid rgba(200,168,90,0.3); border-radius: 20px;
+    padding: 2.5rem; max-width: 500px; width: 90%;
+    transform: translateY(30px); transition: transform 0.3s;
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--gold); margin-bottom: 0.5rem; }
+  .modal-sub { color: var(--gray-soft); font-size: 0.88rem; margin-bottom: 1.5rem; }
+  .modal-form { display: flex; flex-direction: column; gap: 1rem; }
+  .modal-input {
+    background: rgba(5,15,8,0.7); border: 1px solid rgba(200,168,90,0.25);
+    border-radius: 8px; padding: 0.75rem 1rem; color: var(--white);
+    font-family: 'Sora', sans-serif; font-size: 0.88rem; outline: none; transition: all 0.2s;
+  }
+  .modal-input:focus { border-color: var(--gold); }
+  .modal-close {
+    position: absolute; top: 1rem; right: 1rem; background: none; border: none;
+    color: var(--gray-soft); font-size: 1.2rem; cursor: pointer; padding: 0.3rem;
+  }
+
+  /* ───────────── TOAST ───────────── */
+  .toast {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 300;
+    background: rgba(20,83,45,0.95); border: 1px solid rgba(74,222,128,0.4);
+    border-radius: 12px; padding: 1rem 1.5rem;
+    display: flex; align-items: center; gap: 0.75rem;
+    backdrop-filter: blur(10px); transform: translateY(100px); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { font-size: 1.2rem; }
+  .toast-text { font-size: 0.85rem; font-weight: 500; }
+
+  /* Responsive */
+  @media (max-width: 900px) {
+    .dashboard-grid { grid-template-columns: 1fr 1fr; }
+    .card-wide { grid-column: span 2; }
+    .analysis-grid, .news-grid { grid-template-columns: 1fr; }
+    .ministere-grid { grid-template-columns: 1fr; }
+    .footer-inner { grid-template-columns: 1fr 1fr; }
+    nav .nav-links { display: none; }
+  }
+  @media (max-width: 600px) {
+    .dashboard-grid, .footer-inner { grid-template-columns: 1fr; }
+    .card-wide { grid-column: span 1; }
+  }
+
+  /* Animations d'entrée */
+  .fade-in-up {
+    opacity: 0; transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-in-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* Spinner */
+  .spinner {
+    width: 16px; height: 16px; border: 2px solid rgba(5,15,8,0.3);
+    border-top-color: var(--dark); border-radius: 50%;
+    animation: spin 0.7s linear infinite; display: inline-block;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+</style>
+</head>
+<body>
+
+<div class="bg-canvas"></div>
+<div class="grain"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">🌿</div>
+    <div>
+      <div class="nav-title">IVOIRE AGRI IA</div>
+      <div class="nav-sub">Plateforme Nationale · Côte d'Ivoire</div>
+    </div>
+  </div>
+  <div class="nav-links">
+    <a onclick="scrollTo('#hero')" class="active">Accueil</a>
+    <a onclick="scrollTo('#dashboard')">Tableau de bord</a>
+    <a onclick="scrollTo('#analyse')">Analyse IA</a>
+    <a onclick="scrollTo('#marche')">Marché</a>
+    <a onclick="scrollTo('#actualites')">Actualités</a>
+    <a onclick="scrollTo('#ministere')">Ministère</a>
+  </div>
+  <div class="nav-right">
+    <div class="live-badge"><div class="live-dot"></div> EN DIRECT</div>
+    <button class="btn-primary" onclick="openModal()">Se connecter</button>
+  </div>
+</nav>
+
+<!-- SCROLL TICKER -->
+<div class="scroll-ticker" style="position:fixed;top:72px;left:0;right:0;z-index:99;">
+  <div class="scroll-ticker-inner" id="tickerInner">
+    <div class="ticker-item">🍫 CACAO <span id="t-cacao">3 847 XOF/kg</span> <span class="pos">▲ +1.3%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">☕ CAFÉ ROBUSTA <span id="t-cafe">2 190 XOF/kg</span> <span class="neg">▼ -0.8%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">🌿 HÉVÉA (CSS1) <span id="t-hevea">1 540 XOF/kg</span> <span class="pos">▲ +2.1%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">📦 PRODUCTION CACAO <span style="color:var(--gold)">2.2M T/an</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">🌍 PDM MONDIAL CACAO <span style="color:var(--gold)">42%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">💰 EXPORT TOTAL <span style="color:var(--gold)">4.8B USD</span></div>
+    <div class="ticker-sep">|</div>
+    <!-- Duplicate for seamless loop -->
+    <div class="ticker-item">🍫 CACAO <span>3 847 XOF/kg</span> <span class="pos">▲ +1.3%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">☕ CAFÉ ROBUSTA <span>2 190 XOF/kg</span> <span class="neg">▼ -0.8%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">🌿 HÉVÉA (CSS1) <span>1 540 XOF/kg</span> <span class="pos">▲ +2.1%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">📦 PRODUCTION CACAO <span style="color:var(--gold)">2.2M T/an</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">🌍 PDM MONDIAL CACAO <span style="color:var(--gold)">42%</span></div>
+    <div class="ticker-sep">|</div>
+    <div class="ticker-item">💰 EXPORT TOTAL <span style="color:var(--gold)">4.8B USD</span></div>
+    <div class="ticker-sep">|</div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero" style="padding-top:160px;">
+  <div style="display:flex;justify-content:center;margin-bottom:1rem;">
+    <div class="hero-flag">
+      <div class="flag-band flag-orange" style="width:28px;height:18px;"></div>
+      <div class="flag-band flag-white"  style="width:28px;height:18px;"></div>
+      <div class="flag-band flag-green"  style="width:28px;height:18px;"></div>
+    </div>
+  </div>
+  <div class="hero-tag">🤖 Intelligence Artificielle Agricole · Côte d'Ivoire</div>
+  <h1 class="hero-title">Le Futur du<br>Marché Agricole<br>Ivoirien</h1>
+  <p class="hero-sub">La première plateforme IA dédiée au cacao, café et hévéa de Côte d'Ivoire. Données en temps réel, analyses prédictives et recommandations intelligentes pour les acteurs du secteur.</p>
+  <div class="hero-cta">
+    <button class="btn-hero btn-hero-gold" onclick="scrollTo('#dashboard')">Voir le Tableau de Bord</button>
+    <button class="btn-hero btn-hero-outline" onclick="scrollTo('#analyse')">Analyse IA</button>
+  </div>
+  <div class="hero-commodities">
+    <div class="commodity-pill">
+      <div class="commodity-icon">🍫</div>
+      <div class="commodity-info">
+        <div class="commodity-name">Cacao</div>
+        <div class="commodity-price" id="h-cacao">3 847 XOF</div>
+        <div class="commodity-change pos">▲ +1.3% aujourd'hui</div>
+      </div>
+    </div>
+    <div class="commodity-pill">
+      <div class="commodity-icon">☕</div>
+      <div class="commodity-info">
+        <div class="commodity-name">Café Robusta</div>
+        <div class="commodity-price" id="h-cafe">2 190 XOF</div>
+        <div class="commodity-change neg">▼ -0.8% aujourd'hui</div>
+      </div>
+    </div>
+    <div class="commodity-pill">
+      <div class="commodity-icon">🌿</div>
+      <div class="commodity-info">
+        <div class="commodity-name">Hévéa CSS1</div>
+        <div class="commodity-price" id="h-hevea">1 540 XOF</div>
+        <div class="commodity-change pos">▲ +2.1% aujourd'hui</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS BAND -->
+<div class="stats-band">
+  <div class="stats-grid">
+    <div class="stat-item">
+      <div class="stat-value" id="s1">2.2M T</div>
+      <div class="stat-label">Production Cacao / an</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="s2">42%</div>
+      <div class="stat-label">Part de marché mondial</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="s3">1.2M</div>
+      <div class="stat-label">Exploitants agricoles</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="s4">4.8B$</div>
+      <div class="stat-label">Revenus d'exportation</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-value" id="s5">14</div>
+      <div class="stat-label">Régions productrices</div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<section id="dashboard">
+  <div class="section-header fade-in-up">
+    <div class="section-eyebrow">Temps Réel</div>
+    <h2 class="section-title">Tableau de Bord National</h2>
+    <p class="section-desc">Surveillance en continu des prix, volumes et indicateurs du marché agricole ivoirien.</p>
+  </div>
+  <div class="dashboard-grid fade-in-up">
+
+    <!-- Prix en direct -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Prix en Direct</div>
+        <div class="card-badge">LIVE</div>
+      </div>
+      <div class="price-ticker">
+        <div class="ticker-row">
+          <div class="ticker-left">
+            <div class="ticker-icon">🍫</div>
+            <div>
+              <div class="ticker-name">Cacao</div>
+              <div class="ticker-market">London ICE · LIFFE</div>
+            </div>
+          </div>
+          <div class="ticker-right">
+            <div class="ticker-price" id="p-cacao">3 847 XOF/kg</div>
+            <div class="ticker-pct pos" id="pct-cacao">▲ +1.3%</div>
+          </div>
+        </div>
+        <div class="ticker-row">
+          <div class="ticker-left">
+            <div class="ticker-icon">☕</div>
+            <div>
+              <div class="ticker-name">Café Robusta</div>
+              <div class="ticker-market">ICE Futures Europe</div>
+            </div>
+          </div>
+          <div class="ticker-right">
+            <div class="ticker-price" id="p-cafe">2 190 XOF/kg</div>
+            <div class="ticker-pct neg" id="pct-cafe">▼ -0.8%</div>
+          </div>
+        </div>
+        <div class="ticker-row">
+          <div class="ticker-left">
+            <div class="ticker-icon">🌿</div>
+            <div>
+              <div class="ticker-name">Hévéa CSS1</div>
+              <div class="ticker-market">SICOM · TOCOM</div>
+            </div>
+          </div>
+          <div class="ticker-right">
+            <div class="ticker-price" id="p-hevea">1 540 XOF/kg</div>
+            <div class="ticker-pct pos" id="pct-hevea">▲ +2.1%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Volume hebdo -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Volumes Export (7 jours)</div>
+        <div class="card-badge">Tonnes</div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--gray-soft);margin-bottom:0.5rem;display:flex;gap:1rem;">
+        <span style="color:#C8A85A">■ Cacao</span>
+        <span style="color:#A0785A">■ Café</span>
+        <span style="color:#4ADE80">■ Hévéa</span>
+      </div>
+      <div class="mini-chart" id="volChart"></div>
+      <div style="font-size:0.72rem;color:var(--gray-soft);margin-top:0.5rem;text-align:center;">Lun — Mar — Mer — Jeu — Ven — Sam — Dim</div>
+    </div>
+
+    <!-- IA Chat -->
+    <div class="card card-tall ia-panel">
+      <div class="ia-header">
+        <div class="ia-avatar">🤖</div>
+        <div>
+          <div class="ia-name">AGRI-IA Côte d'Ivoire</div>
+          <div class="ia-status">● En ligne — Analyse en cours</div>
+        </div>
+      </div>
+      <div class="ia-messages" id="iaMessages">
+        <div class="ia-msg bot">Bonjour ! Je suis votre assistant IA spécialisé dans le marché agricole ivoirien. Posez-moi vos questions sur le cacao, café et hévéa. 🌿</div>
+        <div class="ia-msg bot">📊 <strong>Alerte marché :</strong> Le cacao affiche une hausse de +1.3% ce matin. Les stocks mondiaux sont en baisse de 8% par rapport à l'an dernier, ce qui soutient les prix.</div>
+      </div>
+      <div class="ia-input-row">
+        <input class="ia-input" id="iaInput" placeholder="Ex: Quelle est la tendance du cacao ?" onkeydown="handleIaKey(event)">
+        <button class="ia-send" id="iaSend" onclick="sendIaMessage()">Envoyer</button>
+      </div>
+    </div>
+
+    <!-- Carte régionale -->
+    <div class="card card-wide">
+      <div class="card-header">
+        <div class="card-title">Carte des Zones de Production</div>
+        <div class="card-badge warn">14 Régions actives</div>
+      </div>
+      <div class="map-module">
+        <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.15;" viewBox="0 0 400 250">
+          <path d="M80,40 L120,20 L180,30 L240,20 L310,35 L350,60 L360,100 L340,140 L310,170 L280,200 L240,220 L200,230 L160,215 L120,200 L80,180 L50,150 L40,110 L55,70 Z" fill="none" stroke="rgba(200,168,90,0.6)" stroke-width="1.5"/>
+          <!-- Régions simplifiées -->
+          <ellipse cx="180" cy="140" rx="60" ry="40" fill="rgba(107,58,42,0.3)" stroke="rgba(200,168,90,0.3)" stroke-width="0.5"/>
+          <ellipse cx="280" cy="110" rx="45" ry="30" fill="rgba(45,106,79,0.3)" stroke="rgba(74,222,128,0.3)" stroke-width="0.5"/>
+          <ellipse cx="130" cy="100" rx="35" ry="25" fill="rgba(124,74,44,0.3)" stroke="rgba(160,120,90,0.3)" stroke-width="0.5"/>
+        </svg>
+        <div class="map-overlay"></div>
+        <!-- Dots de production -->
+        <div class="map-dot" style="top:45%;left:42%;"></div>
+        <div class="map-dot gold" style="top:30%;left:62%;animation-delay:0.5s;"></div>
+        <div class="map-dot" style="top:58%;left:55%;animation-delay:1s;"></div>
+        <div class="map-dot gold" style="top:38%;left:28%;animation-delay:1.5s;"></div>
+        <div class="map-dot" style="top:25%;left:48%;animation-delay:0.8s;"></div>
+        <div class="map-dot gold" style="top:65%;left:38%;animation-delay:1.2s;"></div>
+
+        <!-- Légende -->
+        <div style="position:absolute;top:1rem;left:1rem;display:flex;flex-direction:column;gap:0.4rem;">
+          <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.68rem;color:var(--white);">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--green-neon);display:inline-block;"></span> Zone Cacao
+          </div>
+          <div style="display:flex;align-items:center;gap:0.4rem;font-size:0.68rem;color:var(--white);">
+            <span style="width:8px;height:8px;border-radius:50%;background:var(--gold);display:inline-block;"></span> Zone Hévéa/Café
+          </div>
+        </div>
+        <div class="map-label">CÔTE D'IVOIRE — Zones Agricoles Stratégiques</div>
+      </div>
+    </div>
+
+    <!-- Production nationale -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Production Nationale 2024-25</div>
+        <div class="card-badge">Campagne en cours</div>
+      </div>
+      <div class="prod-bar-row">
+        <div class="prod-item">
+          <div class="prod-header">
+            <span class="prod-name">🍫 Cacao</span>
+            <span class="prod-val">2.2M T</span>
+          </div>
+          <div class="prod-track"><div class="prod-fill cacao"></div></div>
+        </div>
+        <div class="prod-item">
+          <div class="prod-header">
+            <span class="prod-name">☕ Café</span>
+            <span class="prod-val">78K T</span>
+          </div>
+          <div class="prod-track"><div class="prod-fill cafe"></div></div>
+        </div>
+        <div class="prod-item">
+          <div class="prod-header">
+            <span class="prod-name">🌿 Hévéa</span>
+            <span class="prod-val">550K T</span>
+          </div>
+          <div class="prod-track"><div class="prod-fill hevea"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:1rem;padding:0.75rem;background:rgba(200,168,90,0.06);border-radius:8px;">
+        <div style="font-size:0.72rem;color:var(--gray-soft);">Revenus d'export estimés</div>
+        <div style="font-family:'Space Mono',monospace;font-size:1.2rem;color:var(--gold);margin-top:0.2rem;">4.8 Milliards USD</div>
+      </div>
+    </div>
+
+    <!-- Météo agricole -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Météo Agricole</div>
+        <div class="card-badge warn">MAJ 10 min</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;">
+        <div style="text-align:center;padding:0.75rem;background:rgba(5,15,8,0.4);border-radius:8px;">
+          <div style="font-size:1.8rem;">🌤️</div>
+          <div style="font-size:0.72rem;color:var(--gray-soft);">Abidjan</div>
+          <div style="font-family:'Space Mono',monospace;color:var(--gold);">28°C</div>
+        </div>
+        <div style="text-align:center;padding:0.75rem;background:rgba(5,15,8,0.4);border-radius:8px;">
+          <div style="font-size:1.8rem;">⛈️</div>
+          <div style="font-size:0.72rem;color:var(--gray-soft);">San-Pédro</div>
+          <div style="font-family:'Space Mono',monospace;color:var(--gold);">26°C</div>
+        </div>
+        <div style="text-align:center;padding:0.75rem;background:rgba(5,15,8,0.4);border-radius:8px;">
+          <div style="font-size:1.8rem;">🌧️</div>
+          <div style="font-size:0.72rem;color:var(--gray-soft);">Daloa</div>
+          <div style="font-family:'Space Mono',monospace;color:var(--gold);">24°C</div>
+        </div>
+        <div style="text-align:center;padding:0.75rem;background:rgba(5,15,8,0.4);border-radius:8px;">
+          <div style="font-size:1.8rem;">☀️</div>
+          <div style="font-size:0.72rem;color:var(--gray-soft);">Man</div>
+          <div style="font-family:'Space Mono',monospace;color:var(--gold);">30°C</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ANALYSE IA -->
+<section id="analyse">
+  <div class="section-header fade-in-up">
+    <div class="section-eyebrow">Intelligence Artificielle</div>
+    <h2 class="section-title">Analyses & Prédictions IA</h2>
+    <p class="section-desc">Notre moteur d'IA analyse les données mondiales, climatiques et économiques pour vous livrer des prédictions précises.</p>
+  </div>
+  <div class="analysis-grid fade-in-up">
+    <div class="analysis-card">
+      <div class="analysis-icon">📈</div>
+      <div class="analysis-title">Tendance Prix Cacao — 30 Jours</div>
+      <div class="analysis-text">L'IA prédit une hausse continue du cacao sur les 30 prochains jours, portée par une baisse des stocks mondiaux (–8%) et une demande européenne en hausse de 12%. La période de mi-campagne pourrait voir des pics à 4 100 XOF/kg.</div>
+      <div class="analysis-metric">🎯 Confiance IA : 87% · Horizon : 30 jours</div>
+    </div>
+    <div class="analysis-card">
+      <div class="analysis-icon">🌿</div>
+      <div class="analysis-title">Hévéa — Signal d'Achat Identifié</div>
+      <div class="analysis-text">L'hévéa présente une configuration technique haussière. La production asiatique est perturbée par des conditions climatiques défavorables en Thaïlande et Malaisie, ce qui profite aux exportateurs ivoiriens. Fenêtre favorable : 15 jours.</div>
+      <div class="analysis-metric">🎯 Confiance IA : 79% · Opportunité HAUTE</div>
+    </div>
+    <div class="analysis-card">
+      <div class="analysis-icon">⚠️</div>
+      <div class="analysis-title">Café — Vigilance Requise</div>
+      <div class="analysis-text">La production brésilienne record exerce une pression baissière sur les cours mondiaux du café Robusta. L'IA recommande de surveiller le seuil de 2 000 XOF/kg. Diversification vers le café de spécialité conseillée pour les planteurs.</div>
+      <div class="analysis-metric" style="background:rgba(251,191,36,0.1);border-color:rgba(251,191,36,0.3);color:#FCD34D;">⚠️ Risque modéré · Surveiller</div>
+    </div>
+    <div class="analysis-card">
+      <div class="analysis-icon">🌦️</div>
+      <div class="analysis-title">Impact Climatique — Prévisions</div>
+      <div class="analysis-text">Les modèles climatiques indiquent un retour des pluies en zone cacaoyère dans 2 semaines. Conditions favorables à la floraison. La saison intermédiaire 2025 devrait être correcte selon les données satellites analysées par l'IA.</div>
+      <div class="analysis-metric">🌱 Conditions : Favorables · Indice 7.2/10</div>
+    </div>
+  </div>
+</section>
+
+<!-- MARCHÉ / TABLE -->
+<section id="marche">
+  <div class="section-header fade-in-up">
+    <div class="section-eyebrow">Bourse Agricole</div>
+    <h2 class="section-title">Cours du Marché</h2>
+    <p class="section-desc">Données de marché actualisées toutes les 5 minutes, référencées sur les bourses internationales.</p>
+  </div>
+  <div class="fade-in-up">
+  <table class="market-table">
+    <thead>
+      <tr>
+        <th>Produit</th>
+        <th>Prix Actuel</th>
+        <th>Ouverture</th>
+        <th>Plus Haut</th>
+        <th>Plus Bas</th>
+        <th>Volume (T)</th>
+        <th>Variation</th>
+        <th>Signal IA</th>
+      </tr>
+    </thead>
+    <tbody id="marketBody">
+      <tr>
+        <td><span style="display:flex;align-items:center;gap:0.5rem;">🍫 <strong>Cacao (Londres)</strong></span></td>
+        <td class="td-price">3 847 XOF</td>
+        <td>3 797 XOF</td>
+        <td>3 892 XOF</td>
+        <td>3 780 XOF</td>
+        <td>48 230</td>
+        <td class="td-pos">▲ +1.32%</td>
+        <td><span style="color:var(--green-neon);font-weight:700;font-size:0.82rem;">ACHETER</span></td>
+      </tr>
+      <tr>
+        <td><span style="display:flex;align-items:center;gap:0.5rem;">☕ <strong>Café Robusta</strong></span></td>
+        <td class="td-price">2 190 XOF</td>
+        <td>2 208 XOF</td>
+        <td>2 225 XOF</td>
+        <td>2 175 XOF</td>
+        <td>12 450</td>
+        <td class="td-neg">▼ -0.81%</td>
+        <td><span style="color:#FCD34D;font-weight:700;font-size:0.82rem;">ATTENDRE</span></td>
+      </tr>
+      <tr>
+        <td><span style="display:flex;align-items:center;gap:0.5rem;">🌿 <strong>Hévéa CSS1</strong></span></td>
+        <td class="td-price">1 540 XOF</td>
+        <td>1 508 XOF</td>
+        <td>1 562 XOF</td>
+        <td>1 495 XOF</td>
+        <td>8 820</td>
+        <td class="td-pos">▲ +2.12%</td>
+        <td><span style="color:var(--green-neon);font-weight:700;font-size:0.82rem;">ACHETER</span></td>
+      </tr>
+      <tr>
+        <td><span style="display:flex;align-items:center;gap:0.5rem;">🌿 <strong>Hévéa CSS3</strong></span></td>
+        <td class="td-price">1 420 XOF</td>
+        <td>1 398 XOF</td>
+        <td>1 445 XOF</td>
+        <td>1 385 XOF</td>
+        <td>3 210</td>
+        <td class="td-pos">▲ +1.57%</td>
+        <td><span style="color:var(--green-neon);font-weight:700;font-size:0.82rem;">ACHETER</span></td>
+      </tr>
+      <tr>
+        <td><span style="display:flex;align-items:center;gap:0.5rem;">☕ <strong>Café Arabica</strong></span></td>
+        <td class="td-price">5 120 XOF</td>
+        <td>5 190 XOF</td>
+        <td>5 230 XOF</td>
+        <td>5 080 XOF</td>
+        <td>2 340</td>
+        <td class="td-neg">▼ -1.35%</td>
+        <td><span style="color:#F87171;font-weight:700;font-size:0.82rem;">VENDRE</span></td>
+      </tr>
+      <tr>
+        <td><span style="display:flex;align-items:center;gap:0.5rem;">🍫 <strong>Cacao (New York)</strong></span></td>
+        <td class="td-price">3 920 XOF</td>
+        <td>3 875 XOF</td>
+        <td>3 945 XOF</td>
+        <td>3 860 XOF</td>
+        <td>62 100</td>
+        <td class="td-pos">▲ +1.16%</td>
+        <td><span style="color:var(--green-neon);font-weight:700;font-size:0.82rem;">ACHETER</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top:0.75rem;font-size:0.72rem;color:rgba(212,207,196,0.4);text-align:right;">
+    Dernière mise à jour : <span id="lastUpdate">--:--:--</span> · Sources : ICE, LIFFE, SICOM · Prix en XOF/kg
+  </div>
+  </div>
+</section>
+
+<!-- ACTUALITÉS -->
+<section id="actualites">
+  <div class="section-header fade-in-up">
+    <div class="section-eyebrow">Information</div>
+    <h2 class="section-title">Actualités du Secteur</h2>
+    <p class="section-desc">Les dernières nouvelles du marché agricole ivoirien et international.</p>
+  </div>
+  <div class="news-grid fade-in-up">
+    <div class="news-card">
+      <div class="news-date">10 Mai 2026</div>
+      <div class="news-title">Le Conseil Café-Cacao annonce les prix d'achat bord champ pour 2025–26</div>
+      <div class="news-excerpt">Le CCC a fixé un prix garanti de 1 500 XOF/kg pour la campagne principale, en hausse de 15% par rapport à la saison précédente, offrant une meilleure protection aux planteurs.</div>
+      <span class="news-tag tag-cacao">Cacao</span>
+    </div>
+    <div class="news-card">
+      <div class="news-date">9 Mai 2026</div>
+      <div class="news-title">L'hévéa ivoirien séduit les marchés asiatiques face aux pénuries</div>
+      <div class="news-excerpt">La Chine et la Corée du Sud ont augmenté leurs achats d'hévéa ivoirien de 23% au premier trimestre 2026, profitant des difficultés de production en Asie du Sud-Est.</div>
+      <span class="news-tag tag-hevea">Hévéa</span>
+    </div>
+    <div class="news-card">
+      <div class="news-date">8 Mai 2026</div>
+      <div class="news-title">IVOIRE AGRI IA: la plateforme désormais utilisée par 500 coopératives</div>
+      <div class="news-excerpt">Cinq cents coopératives agricoles ont adopté la plateforme pour optimiser leurs ventes et anticiper les fluctuations de marché grâce aux analyses prédictives de l'IA.</div>
+      <span class="news-tag tag-ia">IA</span>
+    </div>
+    <div class="news-card">
+      <div class="news-date">7 Mai 2026</div>
+      <div class="news-title">Certification durable : 40% du cacao ivoirien maintenant certifié UTZ/Rainforest</div>
+      <div class="news-excerpt">La part du cacao ivoirien certifié durable atteint 40%, un record qui améliore les prix de vente et l'accès aux marchés européens, de plus en plus exigeants.</div>
+      <span class="news-tag tag-cacao">Cacao</span>
+    </div>
+    <div class="news-card">
+      <div class="news-date">6 Mai 2026</div>
+      <div class="news-title">Programme de replantation café : 50 000 hectares ciblés d'ici 2027</div>
+      <div class="news-excerpt">Le gouvernement ivoirien lance un programme ambitieux de replantation caféière avec des variétés résistantes à la sécheresse pour redynamiser la filière.</div>
+      <span class="news-tag tag-cafe">Café</span>
+    </div>
+    <div class="news-card">
+      <div class="news-date">5 Mai 2026</div>
+      <div class="news-title">Salon international du cacao : Abidjan accueille 80 pays en juillet 2026</div>
+      <div class="news-excerpt">La Côte d'Ivoire organisera le plus grand salon mondial du cacao en juillet, réunissant acheteurs, exportateurs et chercheurs de 80 nations à Abidjan.</div>
+      <span class="news-tag tag-cacao">Cacao</span>
+    </div>
+  </div>
+</section>
+
+<!-- MINISTERE -->
+<section id="ministere">
+  <div class="ministere-inner fade-in-up">
+    <div class="ministere-icon">🏛️</div>
+    <h2 class="ministere-title">À Destination du Ministère de l'Agriculture</h2>
+    <p class="ministere-text">
+      Cette plateforme constitue un outil stratégique national pour la gestion et la valorisation des filières cacao, café et hévéa de Côte d'Ivoire. Elle offre une vision complète et en temps réel du secteur agricole, avec des capacités d'analyse prédictive par intelligence artificielle pour soutenir la prise de décision politique.
+    </p>
+    <div class="ministere-grid">
+      <div class="min-stat">
+        <div class="min-stat-val">24/7</div>
+        <div class="min-stat-lbl">Surveillance continue des marchés</div>
+      </div>
+      <div class="min-stat">
+        <div class="min-stat-val">98.9%</div>
+        <div class="min-stat-lbl">Précision des prédictions IA sur 90 jours</div>
+      </div>
+      <div class="min-stat">
+        <div class="min-stat-val">14</div>
+        <div class="min-stat-lbl">Régions couvertes en temps réel</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-hero btn-hero-gold" onclick="openModal()">Demande d'accès Ministériel</button>
+      <button class="btn-hero btn-hero-outline" onclick="showToast('📄 Rapport PDF en cours de génération...')">Télécharger le Rapport Complet</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:0.5rem;">
+        <div class="nav-logo" style="width:36px;height:36px;font-size:1rem;">🌿</div>
+        <div class="nav-title">IVOIRE AGRI IA</div>
+      </div>
+      <p class="footer-desc">La plateforme de référence pour le secteur agricole de Côte d'Ivoire. Données de marché, analyses IA et outils décisionnels pour les professionnels.</p>
+    </div>
+    <div class="footer-section">
+      <h4>Filières</h4>
+      <a href="#">Cacao — Toutes les données</a>
+      <a href="#">Café Robusta & Arabica</a>
+      <a href="#">Hévéa CSS1 & CSS3</a>
+      <a href="#">Coton & Palmier à huile</a>
+      <a href="#">Anacarde (Cajou)</a>
+    </div>
+    <div class="footer-section">
+      <h4>Outils IA</h4>
+      <a href="#">Prédictions de prix</a>
+      <a href="#">Analyse climatique</a>
+      <a href="#">Optimisation des ventes</a>
+      <a href="#">Rapports automatisés</a>
+      <a href="#">Alertes personnalisées</a>
+    </div>
+    <div class="footer-section">
+      <h4>Institutionnel</h4>
+      <a href="#">Ministère de l'Agriculture</a>
+      <a href="#">Conseil Café-Cacao (CCC)</a>
+      <a href="#">APROMAC (Hévéa)</a>
+      <a href="#">BCEAO — Données économiques</a>
+      <a href="#">Contact & Partenariats</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2026 IVOIRE AGRI IA — Côte d'Ivoire. Tous droits réservés. Plateforme nationale agricole.</div>
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      <div class="hero-flag">
+        <div class="flag-band flag-orange" style="width:18px;height:12px;"></div>
+        <div class="flag-band flag-white"  style="width:18px;height:12px;"></div>
+        <div class="flag-band flag-green"  style="width:18px;height:12px;"></div>
+      </div>
+      <span>Abidjan, Côte d'Ivoire</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalIfOutside(event)">
+  <div class="modal" style="position:relative;">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-title">Connexion à la Plateforme</div>
+    <div class="modal-sub">Accès réservé aux professionnels du secteur agricole ivoirien et aux institutions.</div>
+    <div class="modal-form">
+      <input type="email" class="modal-input" placeholder="Adresse email institutionnelle">
+      <input type="password" class="modal-input" placeholder="Mot de passe">
+      <button class="btn-primary" style="padding:0.8rem;font-size:0.9rem;border-radius:8px;width:100%;" onclick="handleLogin()">Se connecter</button>
+      <div style="text-align:center;font-size:0.8rem;color:var(--gray-soft);">Pas encore de compte ? <span style="color:var(--gold);cursor:pointer;text-decoration:underline;">Demander un accès</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">✅</div>
+  <div class="toast-text" id="toastText">Succès</div>
+</div>
+
+<script>
+// ─── PRIX SIMULÉS EN TEMPS RÉEL ───
+const baseRates = { cacao: 3847, cafe: 2190, hevea: 1540 };
+const rates = { ...baseRates };
+const changes = { cacao: 1.3, cafe: -0.8, hevea: 2.1 };
+
+function formatXof(v) {
+  return Math.round(v).toLocaleString('fr-FR') + ' XOF/kg';
+}
+
+function updatePrices() {
+  ['cacao','cafe','hevea'].forEach(k => {
+    const drift = (Math.random() - 0.498) * baseRates[k] * 0.001;
+    rates[k] = Math.max(rates[k] + drift, baseRates[k] * 0.85);
+    const pct = ((rates[k] - baseRates[k]) / baseRates[k] * 100 + (k === 'cafe' ? -0.8 : k === 'hevea' ? 2.1 : 1.3)).toFixed(2);
+    const sign = pct >= 0 ? '▲ +' : '▼ ';
+    const cls  = pct >= 0 ? 'pos' : 'neg';
+
+    // Nav ticker
+    const tEl = document.getElementById('t-'+k);
+    if (tEl) tEl.textContent = formatXof(rates[k]);
+
+    // Hero
+    const hEl = document.getElementById('h-'+k);
+    if (hEl) hEl.textContent = Math.round(rates[k]).toLocaleString('fr-FR') + ' XOF';
+
+    // Dashboard
+    const pEl = document.getElementById('p-'+k);
+    if (pEl) pEl.textContent = formatXof(rates[k]);
+    const pctEl = document.getElementById('pct-'+k);
+    if (pctEl) {
+      pctEl.textContent = sign + Math.abs(pct) + '%';
+      pctEl.className = 'ticker-pct ' + cls;
+    }
+  });
+
+  // Update timestamp
+  const now = new Date();
+  const el = document.getElementById('lastUpdate');
+  if (el) el.textContent = now.toLocaleTimeString('fr-FR');
+}
+
+setInterval(updatePrices, 4000);
+updatePrices();
+
+// ─── VOLUME CHART BARS ───
+function buildVolChart() {
+  const chart = document.getElementById('volChart');
+  if (!chart) return;
+  chart.innerHTML = '';
+  const datasets = {
+    cacao: [72, 68, 80, 55, 90, 45, 60],
+    cafe:  [30, 25, 40, 20, 35, 22, 28],
+    hevea: [45, 50, 38, 60, 42, 35, 55]
+  };
+  for (let i = 0; i < 7; i++) {
+    const col = document.createElement('div');
+    col.style.cssText = 'flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;';
+    ['cacao','cafe','hevea'].forEach(k => {
+      const b = document.createElement('div');
+      b.className = 'bar ' + k;
+      b.style.height = (datasets[k][i] * 0.6) + 'px';
+      b.title = k.charAt(0).toUpperCase()+k.slice(1)+': '+datasets[k][i]+'K T';
+      col.appendChild(b);
+    });
+    chart.appendChild(col);
+  }
+}
+buildVolChart();
+
+// ─── IA CHAT ───
+const iaMessages = document.getElementById('iaMessages');
+const iaInput = document.getElementById('iaInput');
+const iaSend = document.getElementById('iaSend');
+
+const ANTHROPIC_API_CIBLES = [
+  { q: ['cacao','tendance','prix'], r: "📊 Le cacao est actuellement en hausse de +1.3%. Les stocks mondiaux ont chuté de 8%, soutenant les prix. Je recommande de consolider les stocks avant la période intermédiaire. Horizon haussier estimé : 4 050–4 100 XOF/kg d'ici 30 jours." },
+  { q: ['hévéa','caoutchouc','latex'], r: "🌿 L'hévéa ivoirien (CSS1) performe excellemment. La Thaïlande subit des inondations qui réduisent son offre mondiale. La CI peut saisir cette opportunité pour augmenter ses exportations vers l'Asie du Sud. Signal d'achat confirmé." },
+  { q: ['café','robusta','arabica'], r: "☕ Le café Robusta est sous pression à cause des records de production brésilienne. Je suggère de surveiller le seuil de 2 000 XOF/kg. La stratégie de différenciation vers les cafés de spécialité Arabica pourrait compenser la baisse des prix Robusta." },
+  { q: ['météo','climat','pluie'], r: "🌦️ Les modèles météorologiques prévoient un retour des pluies dans les zones cacaoyères (Soubré, San-Pédro, Daloa) dans environ 14 jours. Conditions idéales pour la floraison. L'indice agro-climatique est à 7.2/10 ce mois-ci." },
+  { q: ['production','campagne','récolte'], r: "📦 La campagne principale 2024-25 a produit 2.2 millions de tonnes de cacao, confirmant la position de leader mondial (42%). L'hévéa affiche 550 000 T et le café 78 000 T. La prochaine campagne s'annonce similaire selon les prévisions satellite." },
+];
+
+async function sendIaMessage() {
+  const msg = iaInput.value.trim();
+  if (!msg) return;
+
+  addMsg(msg, 'user-msg');
+  iaInput.value = '';
+  iaSend.disabled = true;
+
+  // Check local quick answers first
+  const lc = msg.toLowerCase();
+  const quick = ANTHROPIC_API_CIBLES.find(c => c.q.some(q => lc.includes(q)));
+  if (quick) {
+    setTimeout(() => {
+      addMsg(quick.r, 'bot');
+      iaSend.disabled = false;
+    }, 800 + Math.random() * 600);
+    return;
+  }
+
+  // Use Anthropic API
+  addMsg('<span style="opacity:0.5">⌛ Analyse en cours...</span>', 'bot', 'typing');
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: `Tu es AGRI-IA, l'assistant IA officiel de la plateforme IVOIRE AGRI IA pour la Côte d'Ivoire. Tu es expert en marchés agricoles ivoiriens : cacao, café et hévéa. Tu fournis des analyses de marché, prédictions de prix, conseils agronomiques et données économiques. Réponds en français, de façon professionnelle et concise. Utilise des emojis pertinents. Toujours contextualiser par rapport à la Côte d'Ivoire et son marché. Prix actuels indicatifs : Cacao ~3 850 XOF/kg, Café ~2 190 XOF/kg, Hévéa CSS1 ~1 540 XOF/kg.`,
+        messages: [{ role: 'user', content: msg }]
+      })
+    });
+    const data = await res.json();
+    const typingEl = document.querySelector('.ia-msg.typing');
+    if (typingEl) typingEl.remove();
+    const text = data.content?.map(b => b.text || '').join('') || "Je n'ai pas pu traiter cette requête.";
+    addMsg(text, 'bot');
+  } catch(e) {
+    const typingEl = document.querySelector('.ia-msg.typing');
+    if (typingEl) typingEl.remove();
+    addMsg("⚠️ Connexion IA temporairement indisponible. Nos prix et analyses locales restent accessibles.", 'bot');
+  }
+  iaSend.disabled = false;
+}
+
+function addMsg(text, type, cls) {
+  const d = document.createElement('div');
+  d.className = 'ia-msg ' + type + (cls ? ' ' + cls : '');
+  d.innerHTML = text;
+  iaMessages.appendChild(d);
+  iaMessages.scrollTop = iaMessages.scrollHeight;
+}
+
+function handleIaKey(e) { if (e.key === 'Enter') sendIaMessage(); }
+
+// ─── SCROLL ANIMATION ───
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+
+// ─── SMOOTH SCROLL ───
+function scrollTo(id) {
+  document.querySelector(id)?.scrollIntoView({ behavior: 'smooth' });
+}
+
+// ─── MODAL ───
+function openModal()  { document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function closeModalIfOutside(e) { if (e.target === document.getElementById('modal')) closeModal(); }
+
+function handleLogin() {
+  closeModal();
+  showToast('✅ Connexion réussie ! Bienvenue sur IVOIRE AGRI IA.');
+}
+
+// ─── TOAST ───
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+
+// ─── SIMULATE LIVE MARKET FLUCTUATIONS IN TABLE ───
+function updateMarketTable() {
+  const rows = document.querySelectorAll('#marketBody tr');
+  rows.forEach(row => {
+    const priceCell = row.querySelector('.td-price');
+    const varCell   = row.querySelector('.td-pos, .td-neg');
+    if (!priceCell || !varCell) return;
+    const current = parseInt(priceCell.textContent.replace(/\s|XOF|\/kg/g, ''));
+    const drift = (Math.random() - 0.499) * current * 0.001;
+    const newPrice = Math.round(current + drift);
+    priceCell.textContent = newPrice.toLocaleString('fr-FR') + ' XOF';
+    const pct = ((Math.random() - 0.45) * 2).toFixed(2);
+    const isPos = parseFloat(pct) >= 0;
+    varCell.textContent = (isPos ? '▲ +' : '▼ ') + Math.abs(pct) + '%';
+    varCell.className = isPos ? 'td-pos' : 'td-neg';
+  });
+}
+setInterval(updateMarketTable, 6000);
+
+// ─── DATE DYNAMIQUE ACTUALITÉS ───
+const dateEls = document.querySelectorAll('.news-date');
+const today = new Date();
+const opts = { day: 'numeric', month: 'long', year: 'numeric' };
+dateEls.forEach((el, i) => {
+  const d = new Date(today);
+  d.setDate(today.getDate() - i);
+  el.textContent = d.toLocaleDateString('fr-FR', opts);
+});
+</script>
+</body>
+</html>
